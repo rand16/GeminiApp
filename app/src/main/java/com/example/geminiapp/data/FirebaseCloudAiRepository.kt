@@ -4,6 +4,7 @@ import android.content.res.Resources
 import android.graphics.BitmapFactory
 import android.util.Log
 import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.APINotConfiguredException
 import com.google.firebase.ai.type.ContentBlockedException
@@ -24,15 +25,10 @@ import kotlinx.coroutines.withContext
 class FirebaseCloudAiRepository(
     private val resources: Resources,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    modelProvider: () -> GenerativeModel = ::createModel,
 ) : CloudAiRepository {
 
-    // useLimitedUseAppCheckTokens: App Check の使用回数制限付きトークンを使う
-    private val model by lazy {
-        Firebase.ai(
-            backend = GenerativeBackend.googleAI(),
-            useLimitedUseAppCheckTokens = true,
-        ).generativeModel(modelName = "gemini-flash-latest")
-    }
+    private val model by lazy(modelProvider)
 
     override suspend fun generateText(imageRes: Int, prompt: String): String =
         withContext(ioDispatcher) {
@@ -57,6 +53,13 @@ class FirebaseCloudAiRepository(
 }
 
 private const val TAG = "CloudAiRepository"
+
+// useLimitedUseAppCheckTokens: App Check の使用回数制限付きトークンを使う
+private fun createModel(): GenerativeModel =
+    Firebase.ai(
+        backend = GenerativeBackend.googleAI(),
+        useLimitedUseAppCheckTokens = true,
+    ).generativeModel(modelName = "gemini-flash-latest")
 
 private fun Exception.toAiException(): AiException = when {
     this is QuotaExceededException -> AiException.RateLimited(displayMessage, this)

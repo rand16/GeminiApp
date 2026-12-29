@@ -4,11 +4,14 @@ import android.util.Log
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode
 import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerativeModel
 import kotlinx.coroutines.CancellationException
 
-class MlKitOnDeviceAiRepository : OnDeviceAiRepository {
+class MlKitOnDeviceAiRepository(
+    modelProvider: () -> GenerativeModel = { Generation.getClient() },
+) : OnDeviceAiRepository {
 
-    private val model by lazy { Generation.getClient() }
+    private val model by lazy(modelProvider)
 
     override suspend fun generateText(prompt: String): String {
         val response = try {
