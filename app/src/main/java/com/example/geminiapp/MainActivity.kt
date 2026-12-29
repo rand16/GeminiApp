@@ -14,6 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.example.geminiapp.feature.appfunctions.AppFunctionsScreen
+import com.example.geminiapp.feature.cloud.CloudAiScreen
+import com.example.geminiapp.feature.ondevice.OnDeviceAiScreen
 import com.example.geminiapp.ui.theme.GeminiAppTheme
 
 class MainActivity : ComponentActivity() {

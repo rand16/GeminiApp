@@ -1,5 +1,6 @@
 package com.example.geminiapp.data
 
+import android.util.Log
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode
 import com.google.mlkit.genai.prompt.Generation
@@ -15,12 +16,15 @@ class MlKitOnDeviceAiRepository : OnDeviceAiRepository {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Log.w(TAG, "Failed to generate content", e)
             throw e.toAiException()
         }
         return response.candidates.firstOrNull()?.text?.takeIf { it.isNotBlank() }
             ?: throw AiException.EmptyResponse()
     }
 }
+
+private const val TAG = "OnDeviceAiRepository"
 
 private fun Exception.toAiException(): AiException =
     when ((this as? GenAiException)?.errorCode) {

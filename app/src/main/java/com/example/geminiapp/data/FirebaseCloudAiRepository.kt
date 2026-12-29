@@ -1,6 +1,8 @@
 package com.example.geminiapp.data
 
-import android.graphics.Bitmap
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.APINotConfiguredException
@@ -20,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class FirebaseCloudAiRepository(
+    private val resources: Resources,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : CloudAiRepository {
 
@@ -31,23 +34,29 @@ class FirebaseCloudAiRepository(
         ).generativeModel(modelName = "gemini-flash-latest")
     }
 
-    override suspend fun generateText(image: Bitmap, prompt: String): String =
+    override suspend fun generateText(imageRes: Int, prompt: String): String =
         withContext(ioDispatcher) {
             val response = try {
+                val bitmap = checkNotNull(BitmapFactory.decodeResource(resources, imageRes)) {
+                    "Failed to decode image resource"
+                }
                 model.generateContent(
                     content {
-                        image(image)
+                        image(bitmap)
                         text(prompt)
                     }
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.w(TAG, "Failed to generate content", e)
                 throw e.toAiException()
             }
             response.text?.takeIf { it.isNotBlank() } ?: throw AiException.EmptyResponse()
         }
 }
+
+private const val TAG = "CloudAiRepository"
 
 private fun Exception.toAiException(): AiException = when {
     this is QuotaExceededException -> AiException.RateLimited(displayMessage, this)

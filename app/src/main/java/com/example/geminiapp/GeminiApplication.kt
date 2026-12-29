@@ -4,5 +4,5 @@ import android.app.Application
 import com.example.geminiapp.di.AppContainer
 
 class GeminiApplication : Application() {
-    val container by lazy { AppContainer() }
+    val container by lazy { AppContainer(this) }
 }

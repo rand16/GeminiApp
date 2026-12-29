@@ -1,4 +1,4 @@
-package com.example.geminiapp
+package com.example.geminiapp.feature.appfunctions
 
 import androidx.appfunctions.AppFunction
 import androidx.appfunctions.AppFunctionContext

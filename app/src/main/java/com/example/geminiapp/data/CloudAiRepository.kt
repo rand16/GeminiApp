@@ -1,12 +1,12 @@
 package com.example.geminiapp.data
 
-import android.graphics.Bitmap
+import androidx.annotation.DrawableRes
 
 interface CloudAiRepository {
     /**
-     * 画像と指示文をクラウドのモデルに送り、応答のテキストを返す。
+     * 画像リソースと指示文をクラウドのモデルに送り、応答のテキストを返す。
      *
      * @throws AiException 応答を得られなかった場合
      */
-    suspend fun generateText(image: Bitmap, prompt: String): String
+    suspend fun generateText(@DrawableRes imageRes: Int, prompt: String): String
 }
