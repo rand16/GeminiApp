@@ -25,10 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.geminiapp.di.AppViewModelProvider
 
 @Composable
 fun OnDeviceAiScreen(
-    viewModel: OnDeviceAiViewModel = viewModel()
+    viewModel: OnDeviceAiViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     var prompt by rememberSaveable { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()

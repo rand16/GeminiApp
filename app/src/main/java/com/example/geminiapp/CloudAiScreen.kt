@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.geminiapp.di.AppViewModelProvider
 
 val images = arrayOf(
     // Image generated using Gemini from the prompt "cupcake image"
@@ -55,7 +56,7 @@ val imageDescriptions = arrayOf(
 
 @Composable
 fun CloudAiScreen(
-    cloudAiViewModel: CloudAiViewModel = viewModel()
+    cloudAiViewModel: CloudAiViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val selectedImage = remember { mutableIntStateOf(0) }
     val placeholderPrompt = stringResource(R.string.prompt_placeholder)
