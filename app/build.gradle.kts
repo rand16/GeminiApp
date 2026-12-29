@@ -62,8 +62,6 @@ dependencies {
 
     // ML Kit GenAI Prompt API
     implementation(libs.mlkit.genai.prompt)
-    // Coroutines & Lifecycle (ViewModel用)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
