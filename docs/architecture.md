@@ -324,3 +324,38 @@ sequenceDiagram
 | 成功した回答も保存する | プロセス終了後に、同じ要求を送り直さなくて済むようにするため | [#8](https://github.com/rand16/GeminiApp/pull/8) |
 
 Repository と ViewModel は、Hilt や Koin を使わず、`AppContainer` と `AppViewModelProvider` で手動で組み立てています（[#12](https://github.com/rand16/GeminiApp/pull/12)）。#4 の当初の案では Hilt か Koin を使う予定でしたが、変更した理由は記録に残っていません。
+
+## 7. 変更するときの見どころ
+
+| やりたいこと | 見るファイル |
+| --- | --- |
+| Cloud AI のモデルや待ち時間を変える | `FirebaseCloudAiRepository` の `MODEL_NAME`、`REQUEST_TIMEOUT_MILLIS` |
+| 見本画像を変える | `CloudAiUiState.kt` の `sampleImages`、`:feature:cloud` の画像と文言 |
+| エラーの案内文を変える | `:core:ui` の `strings.xml`。`Unavailable` は各機能の `strings.xml` |
+| エラーの分類を変える | 各 Repository の `toAiException()` |
+| エラーの種類を増やす | `AiException`、各 ViewModel の `messageRes`、文言 |
+| 復元する状態を増やす | 各 ViewModel の `savedStateHandle` を使う箇所 |
+| AppFunctions の関数を増やす | `MyAppFunctionService`。アプリの説明が変わるなら `app_metadata.xml` も |
+| ライブラリの版を変える | `gradle/libs.versions.toml` |
+| 全モジュールの SDK の版などを変える | `build-logic` の convention plugin |
+
+### タブを追加する手順
+
+1. `:feature:<名前>` を作り、`settings.gradle.kts` に追加する。`build.gradle.kts` には `geminiapp.android.feature` を適用する
+2. 画面を作る。状態を持つなら UiState と ViewModel も作る
+3. AI の SDK を使うなら、`:core:data` に Repository の interface と実装を作り、`AppContainer` に加える
+4. ViewModel を作ったら、`AppViewModelProvider` に生成方法を加える
+5. `:app` の `build.gradle.kts` に、新しいモジュールへの依存を加える
+6. `TopLevelRoute.kt` にルートを作り、`TOP_LEVEL_ROUTES` に加える
+7. `MainActivity` の `entryProvider` で、ルートと画面を対応付ける
+8. README の図と表、この文書を更新する
+
+### 動作を確かめるテスト
+
+| 確かめること | テスト |
+| --- | --- |
+| タブの切り替えと「戻る」 | [`NavigationStateTest`](../app/src/test/java/com/example/geminiapp/navigation/NavigationStateTest.kt) |
+| 状態の変化、復元、エラーの文言 | [`OnDeviceAiViewModelTest`](../feature/ondevice/src/test/java/com/example/geminiapp/feature/ondevice/OnDeviceAiViewModelTest.kt)、[`CloudAiViewModelTest`](../feature/cloud/src/test/java/com/example/geminiapp/feature/cloud/CloudAiViewModelTest.kt) |
+| SDK の呼び出しと例外の変換 | [`MlKitOnDeviceAiRepositoryTest`](../core/data/src/test/java/com/example/geminiapp/data/MlKitOnDeviceAiRepositoryTest.kt)、[`FirebaseCloudAiRepositoryTest`](../core/data/src/test/java/com/example/geminiapp/data/FirebaseCloudAiRepositoryTest.kt) |
+
+AppFunctions の自動テストはありません。README のコマンドで確認します。
