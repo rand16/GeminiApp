@@ -3,7 +3,6 @@ plugins {
     id("geminiapp.android.compose")
     alias(libs.plugins.google.gms.google.services)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
 }
 
 android {
@@ -29,6 +28,7 @@ android {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
+    implementation(project(":feature:appfunctions"))
     implementation(project(":feature:cloud"))
     implementation(project(":feature:ondevice"))
     implementation(libs.androidx.activity.compose)
@@ -41,10 +41,6 @@ dependencies {
     // Navigation 3
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
-    
-    // AppFunctions
-    implementation(libs.androidx.appfunctions)
-    ksp(libs.androidx.appfunctions.compiler)
     
     // Serialization
     implementation(libs.kotlinx.serialization.json)

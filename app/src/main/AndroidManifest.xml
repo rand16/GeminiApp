@@ -23,18 +23,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".feature.appfunctions.MyGeneratedAppFunctionService"
-            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="androidx.appfunctions.AppFunctionService" />
-            </intent-filter>
-            <meta-data
-                android:name="androidx.appfunctions"
-                android:resource="@xml/my_app_functions" />
-        </service>
     </application>
 
 </manifest>
