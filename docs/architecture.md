@@ -307,3 +307,20 @@ sequenceDiagram
 - **スレッド**: 生成されたサービスは、関数をメインスレッドで呼びます。時間のかかる処理を加えるときは、別のスレッドに切り替えてください。
 
 実行するコマンドは [README](../README.md#appfunctions-の動作確認) にあります。
+
+## 6. 設計の理由
+
+コミット、PR、コードのコメントで経緯を確認できたものをまとめます。
+
+| 決めたこと | 理由 | 経緯 |
+| --- | --- | --- |
+| 機能ごとにモジュールを分ける | 機能同士の境界をはっきりさせ、変更した部分だけをビルドするため | [#4](https://github.com/rand16/GeminiApp/issues/4)、[#11](https://github.com/rand16/GeminiApp/pull/11) |
+| UiState 用の共通モジュールを作らない | UiState は、それぞれの画面だけで使うため | [#12](https://github.com/rand16/GeminiApp/pull/12) |
+| AI の SDK を `:core:data` に閉じ込める | ViewModel や画面を、SDK の型から切り離すため | [#8](https://github.com/rand16/GeminiApp/pull/8)、[#11](https://github.com/rand16/GeminiApp/pull/11) |
+| ViewModel を `:app` で生成し、画面に引数で渡す | 機能モジュールが `:app` に依存しないようにするため | [#11](https://github.com/rand16/GeminiApp/pull/11) |
+| Repository が `modelProvider` を受け取る | 単体テストで、SDK を偽物に置き換えるため | [#8](https://github.com/rand16/GeminiApp/pull/8) |
+| Cloud AI のモデルを `gemini-3.8-flash` に固定する | `-latest` は公式ドキュメントで非推奨で、実機でも時間切れになったため | [#8](https://github.com/rand16/GeminiApp/pull/8) |
+| Cloud AI の待ち時間の上限を60秒にする | SDK の初期値の180秒では長すぎるため | [#8](https://github.com/rand16/GeminiApp/pull/8) |
+| 成功した回答も保存する | プロセス終了後に、同じ要求を送り直さなくて済むようにするため | [#8](https://github.com/rand16/GeminiApp/pull/8) |
+
+Repository と ViewModel は、Hilt や Koin を使わず、`AppContainer` と `AppViewModelProvider` で手動で組み立てています（[#12](https://github.com/rand16/GeminiApp/pull/12)）。#4 の当初の案では Hilt か Koin を使う予定でしたが、変更した理由は記録に残っていません。
