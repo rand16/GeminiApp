@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "GeminiApp"
 include(":app")
+include(":core:data")
+include(":core:testing")

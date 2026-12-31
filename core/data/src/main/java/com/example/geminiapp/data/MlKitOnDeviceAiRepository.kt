@@ -7,9 +7,11 @@ import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.GenerativeModel
 import kotlinx.coroutines.CancellationException
 
-class MlKitOnDeviceAiRepository(
-    modelProvider: () -> GenerativeModel = { Generation.getClient() },
+class MlKitOnDeviceAiRepository internal constructor(
+    modelProvider: () -> GenerativeModel,
 ) : OnDeviceAiRepository {
+
+    constructor() : this({ Generation.getClient() })
 
     private val model by lazy(modelProvider)
 

@@ -27,13 +27,13 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:data"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.firebase.ai)
     
     // Navigation 3
     implementation(libs.androidx.navigation3.runtime)
@@ -46,11 +46,7 @@ dependencies {
     // Serialization
     implementation(libs.kotlinx.serialization.json)
 
-    // ML Kit GenAI Prompt API
-    implementation(libs.mlkit.genai.prompt)
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.mockk)
+    testImplementation(project(":core:testing"))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

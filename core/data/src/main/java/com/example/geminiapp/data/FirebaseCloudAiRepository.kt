@@ -26,11 +26,13 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class FirebaseCloudAiRepository(
+class FirebaseCloudAiRepository internal constructor(
     private val resources: Resources,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    modelProvider: () -> GenerativeModel = ::createModel,
+    private val ioDispatcher: CoroutineDispatcher,
+    modelProvider: () -> GenerativeModel,
 ) : CloudAiRepository {
+
+    constructor(resources: Resources) : this(resources, Dispatchers.IO, ::createModel)
 
     private val model by lazy(modelProvider)
 
