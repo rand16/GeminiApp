@@ -256,3 +256,54 @@ sequenceDiagram
 - **時間切れの判定**: サーバー側の時間切れには専用の例外がないため、メッセージの内容で判定し、`Network` にします。
 
 状態とエラーの共通の動きは、[画面の状態](#画面の状態)と[エラーの扱い](#エラーの扱い)を見てください。
+
+## 5. AppFunctions タブ
+
+### できること
+
+名前を渡すとあいさつを返す `greet` を、Android に公開しています。タブの画面は説明を表示するだけで、`greet` を実行しません。実行するのは、adb や、Android に許可された AI エージェントです。
+
+### 関係するファイル
+
+| ファイル | 役割 |
+| --- | --- |
+| [`AppFunctionsScreen`](../feature/appfunctions/src/main/java/com/example/geminiapp/feature/appfunctions/AppFunctionsScreen.kt) | 説明の表示 |
+| [`MyAppFunctionService`](../feature/appfunctions/src/main/java/com/example/geminiapp/feature/appfunctions/MyAppFunctionService.kt) | `greet` の処理と、AI エージェント向けの説明 |
+| [`AndroidManifest.xml`](../feature/appfunctions/src/main/AndroidManifest.xml) | サービスを Android に登録する |
+| [`app_metadata.xml`](../feature/appfunctions/src/main/res/xml/app_metadata.xml) | アプリ全体で何ができるかの説明 |
+
+### 処理の流れ
+
+ビルド時に、KSP が `MyAppFunctionService` から次の2つを生成します。どちらもリポジトリには含まれません。
+
+- `MyGeneratedAppFunctionService`: 要求を受け取り、対応する関数を呼ぶサービス
+- `my_app_functions.xml`: 関数の名前、引数、説明を Android に伝える定義
+
+実行時の流れは次のとおりです。
+
+```mermaid
+sequenceDiagram
+    participant Caller as adb / AI エージェント
+    participant Android
+    participant Generated as MyGeneratedAppFunctionService
+    participant Service as MyAppFunctionService
+
+    Note over Android: インストール後、定義をもとに greet を登録
+    Caller->>Android: 使える関数を調べる
+    Android-->>Caller: greet の定義と説明
+    Caller->>Android: greet を name = "Taro" で実行
+    Android->>Generated: onExecuteFunction(request)
+    Generated->>Service: greet("Taro")
+    Service-->>Generated: "Hello, Taro! ..."
+    Generated-->>Android: 応答
+    Android-->>Caller: 結果
+```
+
+### 固有の注意点
+
+- **画面を通らない**: `MainActivity`、ViewModel、Repository は使いません。アプリを開いていなくても実行できます。
+- **KDoc も動作の一部**: `greet` の KDoc は、`isDescribedByKDoc = true` により定義に含まれます。AI エージェントが関数を選ぶ手がかりになるため、普通のコメントのつもりで変えないでください。
+- **名前をそろえる**: サービス名と定義ファイル名は、`@AppFunctionServiceEntryPoint` と Manifest の両方に書かれています。片方だけ変えると、`greet` を実行できなくなります。
+- **スレッド**: 生成されたサービスは、関数をメインスレッドで呼びます。時間のかかる処理を加えるときは、別のスレッドに切り替えてください。
+
+実行するコマンドは [README](../README.md#appfunctions-の動作確認) にあります。
