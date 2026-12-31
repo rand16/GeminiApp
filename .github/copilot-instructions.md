@@ -6,6 +6,9 @@
 
 - Kotlin、Jetpack Compose、MVVM の Android アプリです。
 - 呼び出しの向きは `Screen → ViewModel → Repository → AI SDK` です。ViewModel や画面から AI の SDK を直接呼ばないでください。
+- モジュールの依存は `:app → :feature:* → :core:*` の向きです。機能モジュール同士や、機能から `:app` への依存は作らないでください。
+- ViewModel は `:app` で生成し、画面に引数で渡します。
+- モジュール共通の Gradle 設定は `build-logic` の convention plugin にまとめます。
 - 状態は画面ごとの UiState にまとめ、ViewModel が持ちます。
 - SDK の例外は Repository で `AiException` に変換します。
 - 単体テストには MockK を使います。

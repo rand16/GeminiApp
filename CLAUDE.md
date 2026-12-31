@@ -15,5 +15,10 @@
 - **Style**: Prefer concise, functional-style Kotlin where appropriate.
 
 ## Project Structure
-- `/app`: Main application module.
+- `/app`: Application entry point, navigation and dependency wiring.
+- `/feature/*`: One module per feature (`ondevice`, `cloud`, `appfunctions`). Features must not depend on each other or on `:app`.
+- `/core/data`: Repositories and `AiException`. AI SDKs are used only here.
+- `/core/ui`: Theme and strings shared by features.
+- `/core/testing`: Shared test helpers and test libraries.
+- `/build-logic`: Convention plugins (`geminiapp.android.*`) with shared Gradle settings.
 - `/gradle`: Gradle wrapper and version catalog.
