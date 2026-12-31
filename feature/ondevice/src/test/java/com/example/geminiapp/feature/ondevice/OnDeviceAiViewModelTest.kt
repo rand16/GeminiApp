@@ -1,7 +1,6 @@
 package com.example.geminiapp.feature.ondevice
 
 import androidx.lifecycle.SavedStateHandle
-import com.example.geminiapp.R
 import com.example.geminiapp.data.AiException
 import com.example.geminiapp.data.OnDeviceAiRepository
 import com.example.geminiapp.testing.MainDispatcherRule

@@ -17,6 +17,10 @@ gradlePlugin {
             id = "geminiapp.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidFeature") {
+            id = "geminiapp.android.feature"
+            implementationClass = "AndroidFeatureConventionPlugin"
+        }
         register("androidCompose") {
             id = "geminiapp.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"

@@ -8,6 +8,5 @@
     <string name="image2_description">Cookies</string>
     <string name="image3_description">Cake</string>
     <string name="results_placeholder">(Results will appear here)</string>
-    <string name="error_on_device_unavailable">Gemini Nano isn\'t available on this device. Check that your device is supported, up to date, and has enough free storage.</string>
     <string name="error_cloud_unavailable">Cloud AI isn\'t available. Check the Firebase setup and whether your region is supported.</string>
 </resources>

@@ -18,14 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.geminiapp.di.AppViewModelProvider
 import com.example.geminiapp.ui.theme.GeminiAppTheme
 
 @Composable
-fun OnDeviceAiScreen(
-    viewModel: OnDeviceAiViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun OnDeviceAiScreen(viewModel: OnDeviceAiViewModel) {
     OnDeviceAiContent(
         uiState = viewModel.uiState,
         onPromptChange = viewModel::onPromptChange,
