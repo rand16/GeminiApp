@@ -188,3 +188,71 @@ sequenceDiagram
 - **モデルが未取得の端末**: Gemini Nano のダウンロードを始める処理や、専用の案内はまだありません。
 
 状態とエラーの共通の動きは、[画面の状態](#画面の状態)と[エラーの扱い](#エラーの扱い)を見てください。
+
+## 4. Cloud AI タブ
+
+### できること
+
+3枚の見本画像から1枚を選び、文章と一緒にクラウドの Gemini Flash に送って、回答を表示します。
+
+### 関係するファイル
+
+| ファイル | 役割 |
+| --- | --- |
+| [`CloudAiScreen`](../feature/cloud/src/main/java/com/example/geminiapp/feature/cloud/CloudAiScreen.kt) | 画像の選択、入力欄、Go ボタン、結果の表示 |
+| [`CloudAiUiState`](../feature/cloud/src/main/java/com/example/geminiapp/feature/cloud/CloudAiUiState.kt) | 画面の状態と、見本画像の一覧 |
+| [`CloudAiViewModel`](../feature/cloud/src/main/java/com/example/geminiapp/feature/cloud/CloudAiViewModel.kt) | 状態の更新と Repository の呼び出し |
+| [`CloudAiRepository`](../core/data/src/main/java/com/example/geminiapp/data/CloudAiRepository.kt) | ViewModel から見た窓口（interface） |
+| [`FirebaseCloudAiRepository`](../core/data/src/main/java/com/example/geminiapp/data/FirebaseCloudAiRepository.kt) | Firebase AI を使う実装 |
+| `AppCheckProvider`（[debug](../app/src/debug/java/com/example/geminiapp/di/AppCheckProvider.kt) / [release](../app/src/release/java/com/example/geminiapp/di/AppCheckProvider.kt)） | App Check の設定。ビルドの種類で中身が変わる |
+
+### 処理の流れ
+
+Go を押してから、回答が出るまでの流れです。
+
+```mermaid
+sequenceDiagram
+    actor User as 利用者
+    participant Screen as CloudAiScreen
+    participant VM as CloudAiViewModel
+    participant Repo as FirebaseCloudAiRepository
+    participant SDK as Firebase AI
+    participant Gemini as Gemini Flash
+
+    User->>Screen: Go を押す
+    Screen->>VM: sendPrompt()
+    VM->>VM: 前回の回答を消し、Loading にする
+    VM->>Repo: generateText(imageRes, prompt)
+    Repo->>Repo: IO スレッドで画像を読み込む
+    Repo->>SDK: generateContent(画像と文章)
+    SDK->>Gemini: App Check のトークンを付けて送信
+    alt 成功
+        Gemini-->>SDK: 回答
+        SDK-->>Repo: 応答
+        Repo-->>VM: 回答の文章
+        VM->>VM: 回答を保存し、Success にする
+    else 失敗
+        SDK-->>Repo: Firebase AI の例外
+        Repo-->>VM: AiException
+        VM->>VM: Error にする
+    end
+    VM-->>Screen: uiState の変更を反映
+```
+
+### On-Device AI との違い
+
+| | On-Device AI | Cloud AI |
+| --- | --- | --- |
+| 入力 | 文章 | 画像と文章 |
+| 指示文の初期値 | 空 | レシピを頼む文章 |
+| 待ち時間の上限 | アプリでは設定していない | 60秒 |
+| 事前の設定 | 対応端末が必要 | Firebase と App Check の設定が必要 |
+
+### 固有の注意点
+
+- **App Check**: 正規のアプリからの利用かを Firebase が確かめる仕組みです。デバッグ版では、ログに出るデバッグトークンを Firebase コンソールに登録します。トークンは秘密情報なので、コミットしないでください。
+- **公開版では使えない**: 公開版の App Check は未設定で、設定するまで Cloud AI の要求は拒否されます。
+- **ブロックの判定**: `ResponseStoppedException` は文字数の上限でも発生します。そのため、停止理由が安全性や無断引用などのときだけ `Blocked` にします。
+- **時間切れの判定**: サーバー側の時間切れには専用の例外がないため、メッセージの内容で判定し、`Network` にします。
+
+状態とエラーの共通の動きは、[画面の状態](#画面の状態)と[エラーの扱い](#エラーの扱い)を見てください。
