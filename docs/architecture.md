@@ -135,3 +135,56 @@ graph LR
 共通の文言は [`:core:ui`](../core/ui/src/main/res/values/strings.xml) に、`Unavailable` の文言は各機能モジュールにあります。SDK の元の例外は画面に出さず、Repository がログに出力します。
 
 `CancellationException` は変換せず、そのまま投げ直します。これはエラーではなく、コルーチンの中止を伝える合図だからです。
+
+## 3. On-Device AI タブ
+
+### できること
+
+入力した文章を端末内の Gemini Nano に渡し、回答を表示します。
+
+### 関係するファイル
+
+| ファイル | 役割 |
+| --- | --- |
+| [`OnDeviceAiScreen`](../feature/ondevice/src/main/java/com/example/geminiapp/feature/ondevice/OnDeviceAiScreen.kt) | 入力欄、Run ボタン、結果の表示 |
+| [`OnDeviceAiUiState`](../feature/ondevice/src/main/java/com/example/geminiapp/feature/ondevice/OnDeviceAiUiState.kt) | 画面の状態 |
+| [`OnDeviceAiViewModel`](../feature/ondevice/src/main/java/com/example/geminiapp/feature/ondevice/OnDeviceAiViewModel.kt) | 状態の更新と Repository の呼び出し |
+| [`OnDeviceAiRepository`](../core/data/src/main/java/com/example/geminiapp/data/OnDeviceAiRepository.kt) | ViewModel から見た窓口（interface） |
+| [`MlKitOnDeviceAiRepository`](../core/data/src/main/java/com/example/geminiapp/data/MlKitOnDeviceAiRepository.kt) | ML Kit GenAI を使う実装 |
+
+### 処理の流れ
+
+Run を押してから、回答が出るまでの流れです。
+
+```mermaid
+sequenceDiagram
+    actor User as 利用者
+    participant Screen as OnDeviceAiScreen
+    participant VM as OnDeviceAiViewModel
+    participant Repo as MlKitOnDeviceAiRepository
+    participant SDK as ML Kit GenAI
+
+    User->>Screen: Run を押す
+    Screen->>VM: sendPrompt()
+    VM->>VM: 前回の回答を消し、Loading にする
+    VM->>Repo: generateText(prompt)
+    Repo->>SDK: generateContent(prompt)
+    alt 成功
+        SDK-->>Repo: 回答の候補
+        Repo-->>VM: 最初の候補の文章
+        VM->>VM: 回答を保存し、Success にする
+    else 失敗
+        SDK-->>Repo: GenAiException
+        Repo-->>VM: AiException
+        VM->>VM: Error にする
+    end
+    VM-->>Screen: uiState の変更を反映
+```
+
+### 固有の注意点
+
+- **エラーの判定**: `GenAiException` のエラーコードで分類します。端末の非対応、空き容量の不足、システムの更新が必要な場合は `Unavailable` です。
+- **使わない分類**: 端末内で処理するため、`Network` に変換するコードはありません。
+- **モデルが未取得の端末**: Gemini Nano のダウンロードを始める処理や、専用の案内はまだありません。
+
+状態とエラーの共通の動きは、[画面の状態](#画面の状態)と[エラーの扱い](#エラーの扱い)を見てください。
