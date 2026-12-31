@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ja-JP
+reviews:
+  # 承認は Copilot が担当し、CodeRabbit は補助としてコメントのみ行う
+  auto_approvals:
+    enabled: false
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    # レビューの観点は Copilot と共通にする
+    filePatterns:
+      - .github/copilot-instructions.md
+      - CLAUDE.md
