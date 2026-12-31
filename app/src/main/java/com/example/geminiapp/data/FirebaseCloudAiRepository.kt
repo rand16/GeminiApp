@@ -13,8 +13,10 @@ import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.InvalidAPIKeyException
 import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestOptions
 import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.ResponseStoppedException
+import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ServiceDisabledException
 import com.google.firebase.ai.type.UnsupportedUserLocationException
 import com.google.firebase.ai.type.content
@@ -56,12 +58,21 @@ class FirebaseCloudAiRepository(
 
 private const val TAG = "CloudAiRepository"
 
+// 公式ドキュメントで非推奨の -latest は使わず、版を固定する
+private const val MODEL_NAME = "gemini-3.8-flash"
+
+// SDK の初期値は180秒と長いため、短くする
+private const val REQUEST_TIMEOUT_MILLIS = 60_000L
+
 // useLimitedUseAppCheckTokens: App Check の使用回数制限付きトークンを使う
 private fun createModel(): GenerativeModel =
     Firebase.ai(
         backend = GenerativeBackend.googleAI(),
         useLimitedUseAppCheckTokens = true,
-    ).generativeModel(modelName = "gemini-flash-latest")
+    ).generativeModel(
+        modelName = MODEL_NAME,
+        requestOptions = RequestOptions(timeoutInMillis = REQUEST_TIMEOUT_MILLIS),
+    )
 
 private val BLOCKED_FINISH_REASONS = setOf(
     FinishReason.SAFETY,
@@ -73,6 +84,10 @@ private val BLOCKED_FINISH_REASONS = setOf(
 // ResponseStoppedException は文字数の上限などでも発生するため、停止理由で判定する
 private val ResponseStoppedException.isBlocked: Boolean
     get() = response.candidates.any { it.finishReason in BLOCKED_FINISH_REASONS }
+
+// サーバー側の時間切れには専用の例外がないため、メッセージで判定する
+private val ServerException.isDeadlineExpired: Boolean
+    get() = message.orEmpty().contains("Deadline expired", ignoreCase = true)
 
 private fun Exception.toAiException(): AiException = when {
     this is QuotaExceededException -> AiException.RateLimited(displayMessage, this)
@@ -90,6 +105,7 @@ private fun Exception.toAiException(): AiException = when {
 
     // SDK が通信エラーを別の例外で包む場合があるため、原因もたどる
     this is RequestTimeoutException ||
+        (this is ServerException && isDeadlineExpired) ||
         generateSequence<Throwable>(this) { it.cause }.any { it is IOException } ->
         AiException.Network(displayMessage, this)
 

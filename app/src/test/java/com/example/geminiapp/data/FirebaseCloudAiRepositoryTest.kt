@@ -17,6 +17,7 @@ import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.ResponseStoppedException
+import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ServiceDisabledException
 import com.google.firebase.ai.type.TextPart
 import com.google.firebase.ai.type.UnsupportedUserLocationException
@@ -62,6 +63,11 @@ class FirebaseCloudAiRepositoryTest {
         modelProvider = { model },
     )
 
+    private fun serverError(text: String) = mockk<ServerException>(relaxed = true) {
+        every { message } returns text
+        every { cause } returns null
+    }
+
     private fun responseOf(value: String?) = mockk<GenerateContentResponse> {
         every { text } returns value
     }
@@ -100,6 +106,8 @@ class FirebaseCloudAiRepositoryTest {
             mockk<ServiceDisabledException>(relaxed = true) to AiException.Unavailable::class,
             mockk<UnsupportedUserLocationException>(relaxed = true) to AiException.Unavailable::class,
             mockk<RequestTimeoutException>(relaxed = true) to AiException.Network::class,
+            serverError("Deadline expired before operation could complete.") to AiException.Network::class,
+            serverError("Internal error") to AiException.Unknown::class,
             RuntimeException("wrapped", IOException()) to AiException.Network::class,
             RuntimeException("other") to AiException.Unknown::class,
         ).forEach { (sdkError, expected) ->
