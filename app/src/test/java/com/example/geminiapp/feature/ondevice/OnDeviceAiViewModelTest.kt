@@ -5,6 +5,7 @@ import com.example.geminiapp.R
 import com.example.geminiapp.data.AiException
 import com.example.geminiapp.data.OnDeviceAiRepository
 import com.example.geminiapp.testing.MainDispatcherRule
+import com.example.geminiapp.ui.R as UiR
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -68,11 +69,11 @@ class OnDeviceAiViewModelTest {
         val cause = RuntimeException()
         mapOf(
             AiException.Unavailable("", cause) to R.string.error_on_device_unavailable,
-            AiException.RateLimited("", cause) to R.string.error_rate_limited,
-            AiException.Network("", cause) to R.string.error_network,
-            AiException.Blocked("", cause) to R.string.error_blocked,
-            AiException.EmptyResponse() to R.string.error_empty_response,
-            AiException.Unknown("", cause) to R.string.error_unknown,
+            AiException.RateLimited("", cause) to UiR.string.error_rate_limited,
+            AiException.Network("", cause) to UiR.string.error_network,
+            AiException.Blocked("", cause) to UiR.string.error_blocked,
+            AiException.EmptyResponse() to UiR.string.error_empty_response,
+            AiException.Unknown("", cause) to UiR.string.error_unknown,
         ).forEach { (exception, messageRes) ->
             coEvery { repository.generateText(any()) } throws exception
             val viewModel = createViewModel()
@@ -118,7 +119,7 @@ class OnDeviceAiViewModelTest {
         assertEquals(OnDeviceAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
 
         response.completeExceptionally(AiException.EmptyResponse())
-        assertEquals(OnDeviceAiResult.Error(R.string.error_empty_response), viewModel.uiState.result)
+        assertEquals(OnDeviceAiResult.Error(UiR.string.error_empty_response), viewModel.uiState.result)
         assertEquals(OnDeviceAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
     }
 }

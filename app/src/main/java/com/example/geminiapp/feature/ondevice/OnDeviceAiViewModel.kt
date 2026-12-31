@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.geminiapp.R
 import com.example.geminiapp.data.AiException
 import com.example.geminiapp.data.OnDeviceAiRepository
+import com.example.geminiapp.ui.R as UiR
 import kotlinx.coroutines.launch
 
 class OnDeviceAiViewModel(
@@ -59,9 +60,9 @@ class OnDeviceAiViewModel(
 private val AiException.messageRes: Int
     get() = when (this) {
         is AiException.Unavailable -> R.string.error_on_device_unavailable
-        is AiException.RateLimited -> R.string.error_rate_limited
-        is AiException.Network -> R.string.error_network
-        is AiException.Blocked -> R.string.error_blocked
-        is AiException.EmptyResponse -> R.string.error_empty_response
-        is AiException.Unknown -> R.string.error_unknown
+        is AiException.RateLimited -> UiR.string.error_rate_limited
+        is AiException.Network -> UiR.string.error_network
+        is AiException.Blocked -> UiR.string.error_blocked
+        is AiException.EmptyResponse -> UiR.string.error_empty_response
+        is AiException.Unknown -> UiR.string.error_unknown
     }

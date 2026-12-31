@@ -5,6 +5,7 @@ import com.example.geminiapp.R
 import com.example.geminiapp.data.AiException
 import com.example.geminiapp.data.CloudAiRepository
 import com.example.geminiapp.testing.MainDispatcherRule
+import com.example.geminiapp.ui.R as UiR
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -92,11 +93,11 @@ class CloudAiViewModelTest {
         val cause = RuntimeException()
         mapOf(
             AiException.Unavailable("", cause) to R.string.error_cloud_unavailable,
-            AiException.RateLimited("", cause) to R.string.error_rate_limited,
-            AiException.Network("", cause) to R.string.error_network,
-            AiException.Blocked("", cause) to R.string.error_blocked,
-            AiException.EmptyResponse() to R.string.error_empty_response,
-            AiException.Unknown("", cause) to R.string.error_unknown,
+            AiException.RateLimited("", cause) to UiR.string.error_rate_limited,
+            AiException.Network("", cause) to UiR.string.error_network,
+            AiException.Blocked("", cause) to UiR.string.error_blocked,
+            AiException.EmptyResponse() to UiR.string.error_empty_response,
+            AiException.Unknown("", cause) to UiR.string.error_unknown,
         ).forEach { (exception, messageRes) ->
             coEvery { repository.generateText(any(), any()) } throws exception
             val viewModel = createViewModel()
@@ -145,7 +146,7 @@ class CloudAiViewModelTest {
         assertEquals(CloudAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
 
         response.completeExceptionally(AiException.EmptyResponse())
-        assertEquals(CloudAiResult.Error(R.string.error_empty_response), viewModel.uiState.result)
+        assertEquals(CloudAiResult.Error(UiR.string.error_empty_response), viewModel.uiState.result)
         assertEquals(CloudAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
     }
 }
