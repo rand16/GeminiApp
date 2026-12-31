@@ -34,9 +34,13 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 
-      - name: Build debug and compile release
+      - name: Build debug
         if: ${{ !cancelled() }}
-        run: ./gradlew assembleDebug compileReleaseKotlin
+        run: ./gradlew assembleDebug
+
+      - name: Compile release
+        if: ${{ !cancelled() }}
+        run: ./gradlew compileReleaseKotlin
 
       - name: Lint
         if: ${{ !cancelled() }}
