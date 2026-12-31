@@ -120,4 +120,32 @@ class CloudAiViewModelTest {
         assertEquals("saved prompt", restored.uiState.prompt)
         assertEquals(2, restored.uiState.selectedImageIndex)
     }
+
+    @Test
+    fun `restores a successful result`() {
+        coEvery { repository.generateText(any(), any()) } returns "answer"
+        val savedStateHandle = SavedStateHandle()
+        createViewModel(savedStateHandle).apply {
+            sendPrompt()
+        }
+
+        assertEquals(CloudAiResult.Success("answer"), createViewModel(savedStateHandle).uiState.result)
+    }
+
+    @Test
+    fun `does not restore an old result while loading or after an error`() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = createViewModel(savedStateHandle)
+        coEvery { repository.generateText(any(), any()) } returns "old answer"
+        viewModel.sendPrompt()
+
+        val response = CompletableDeferred<String>()
+        coEvery { repository.generateText(any(), any()) } coAnswers { response.await() }
+        viewModel.sendPrompt()
+        assertEquals(CloudAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
+
+        response.completeExceptionally(AiException.EmptyResponse())
+        assertEquals(CloudAiResult.Error(R.string.error_empty_response), viewModel.uiState.result)
+        assertEquals(CloudAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
+    }
 }

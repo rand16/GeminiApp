@@ -22,6 +22,8 @@ class CloudAiViewModel(
         CloudAiUiState(
             prompt = savedStateHandle[KEY_PROMPT] ?: initialPrompt,
             selectedImageIndex = savedStateHandle[KEY_IMAGE_INDEX] ?: 0,
+            result = savedStateHandle.get<String>(KEY_RESULT_TEXT)?.let(CloudAiResult::Success)
+                ?: CloudAiResult.Idle,
         )
     )
         private set
@@ -40,11 +42,14 @@ class CloudAiViewModel(
         val request = uiState
         if (!request.canSend) return
 
+        savedStateHandle.remove<String>(KEY_RESULT_TEXT)
         uiState = request.copy(result = CloudAiResult.Loading)
         viewModelScope.launch {
             val result = try {
                 val image = sampleImages[request.selectedImageIndex]
-                CloudAiResult.Success(repository.generateText(image.imageRes, request.prompt))
+                val text = repository.generateText(image.imageRes, request.prompt)
+                savedStateHandle[KEY_RESULT_TEXT] = text
+                CloudAiResult.Success(text)
             } catch (e: AiException) {
                 CloudAiResult.Error(e.messageRes)
             }
@@ -55,6 +60,7 @@ class CloudAiViewModel(
     private companion object {
         const val KEY_PROMPT = "prompt"
         const val KEY_IMAGE_INDEX = "selectedImageIndex"
+        const val KEY_RESULT_TEXT = "resultText"
     }
 }
 

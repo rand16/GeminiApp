@@ -91,4 +91,34 @@ class OnDeviceAiViewModelTest {
 
         assertEquals("saved prompt", createViewModel(savedStateHandle).uiState.prompt)
     }
+
+    @Test
+    fun `restores a successful result`() {
+        coEvery { repository.generateText(any()) } returns "answer"
+        val savedStateHandle = SavedStateHandle()
+        createViewModel(savedStateHandle).apply {
+            onPromptChange("Hello")
+            sendPrompt()
+        }
+
+        assertEquals(OnDeviceAiResult.Success("answer"), createViewModel(savedStateHandle).uiState.result)
+    }
+
+    @Test
+    fun `does not restore an old result while loading or after an error`() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = createViewModel(savedStateHandle)
+        viewModel.onPromptChange("Hello")
+        coEvery { repository.generateText(any()) } returns "old answer"
+        viewModel.sendPrompt()
+
+        val response = CompletableDeferred<String>()
+        coEvery { repository.generateText(any()) } coAnswers { response.await() }
+        viewModel.sendPrompt()
+        assertEquals(OnDeviceAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
+
+        response.completeExceptionally(AiException.EmptyResponse())
+        assertEquals(OnDeviceAiResult.Error(R.string.error_empty_response), viewModel.uiState.result)
+        assertEquals(OnDeviceAiResult.Idle, createViewModel(savedStateHandle).uiState.result)
+    }
 }

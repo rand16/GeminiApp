@@ -18,7 +18,11 @@ class OnDeviceAiViewModel(
 ) : ViewModel() {
 
     var uiState by mutableStateOf(
-        OnDeviceAiUiState(prompt = savedStateHandle[KEY_PROMPT] ?: "")
+        OnDeviceAiUiState(
+            prompt = savedStateHandle[KEY_PROMPT] ?: "",
+            result = savedStateHandle.get<String>(KEY_RESULT_TEXT)?.let(OnDeviceAiResult::Success)
+                ?: OnDeviceAiResult.Idle,
+        )
     )
         private set
 
@@ -31,10 +35,13 @@ class OnDeviceAiViewModel(
         val request = uiState
         if (!request.canSend) return
 
+        savedStateHandle.remove<String>(KEY_RESULT_TEXT)
         uiState = request.copy(result = OnDeviceAiResult.Loading)
         viewModelScope.launch {
             val result = try {
-                OnDeviceAiResult.Success(repository.generateText(request.prompt))
+                val text = repository.generateText(request.prompt)
+                savedStateHandle[KEY_RESULT_TEXT] = text
+                OnDeviceAiResult.Success(text)
             } catch (e: AiException) {
                 OnDeviceAiResult.Error(e.messageRes)
             }
@@ -44,6 +51,7 @@ class OnDeviceAiViewModel(
 
     private companion object {
         const val KEY_PROMPT = "prompt"
+        const val KEY_RESULT_TEXT = "resultText"
     }
 }
 
