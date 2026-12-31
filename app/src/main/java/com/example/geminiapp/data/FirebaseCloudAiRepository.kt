@@ -79,6 +79,7 @@ private val BLOCKED_FINISH_REASONS = setOf(
     FinishReason.PROHIBITED_CONTENT,
     FinishReason.BLOCKLIST,
     FinishReason.SPII,
+    FinishReason.RECITATION,
 )
 
 // ResponseStoppedException は文字数の上限などでも発生するため、停止理由で判定する

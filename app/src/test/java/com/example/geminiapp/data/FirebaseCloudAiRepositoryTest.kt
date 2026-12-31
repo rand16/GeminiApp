@@ -122,12 +122,13 @@ class FirebaseCloudAiRepositoryTest {
     }
 
     @Test
-    fun `treats a stopped response as blocked only for safety reasons`() = runTest {
+    fun `treats a stopped response as blocked only for policy reasons`() = runTest {
         mapOf(
             FinishReason.SAFETY to AiException.Blocked::class,
             FinishReason.PROHIBITED_CONTENT to AiException.Blocked::class,
             FinishReason.BLOCKLIST to AiException.Blocked::class,
             FinishReason.SPII to AiException.Blocked::class,
+            FinishReason.RECITATION to AiException.Blocked::class,
             FinishReason.MAX_TOKENS to AiException.Unknown::class,
             FinishReason.OTHER to AiException.Unknown::class,
         ).forEach { (reason, expected) ->

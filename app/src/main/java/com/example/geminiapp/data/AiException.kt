@@ -15,7 +15,7 @@ sealed class AiException(
     /** 通信エラーまたはタイムアウト。 */
     class Network(message: String, cause: Throwable) : AiException(message, cause)
 
-    /** 安全性などの理由で、入力または応答がブロックされた。 */
+    /** 安全性や無断引用などの理由で、入力または応答がブロックされた。 */
     class Blocked(message: String, cause: Throwable) : AiException(message, cause)
 
     /** 応答にテキストが含まれていない。 */
