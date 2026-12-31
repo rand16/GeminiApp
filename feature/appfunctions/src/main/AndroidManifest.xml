@@ -6,12 +6,16 @@
             android:name=".MyGeneratedAppFunctionService"
             android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
             android:exported="true">
+            <property
+                android:name="android.app.appfunctions.schema"
+                android:value="app_functions_schema.xsd" />
+            <!-- KSP が assets に生成する、関数の定義ファイル -->
+            <property
+                android:name="android.app.appfunctions.v2"
+                android:value="my_app_functions.xml" />
             <intent-filter>
-                <action android:name="androidx.appfunctions.AppFunctionService" />
+                <action android:name="android.app.appfunctions.AppFunctionService" />
             </intent-filter>
-            <meta-data
-                android:name="androidx.appfunctions"
-                android:resource="@xml/my_app_functions" />
         </service>
     </application>
 
