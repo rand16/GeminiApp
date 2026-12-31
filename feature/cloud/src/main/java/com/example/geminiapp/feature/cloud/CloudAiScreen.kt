@@ -26,15 +26,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.geminiapp.R
-import com.example.geminiapp.di.AppViewModelProvider
 import com.example.geminiapp.ui.theme.GeminiAppTheme
 
 @Composable
-fun CloudAiScreen(
-    viewModel: CloudAiViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun CloudAiScreen(viewModel: CloudAiViewModel) {
     CloudAiContent(
         uiState = viewModel.uiState,
         onPromptChange = viewModel::onPromptChange,

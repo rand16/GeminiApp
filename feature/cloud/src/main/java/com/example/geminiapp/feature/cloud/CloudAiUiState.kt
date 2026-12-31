@@ -2,7 +2,6 @@ package com.example.geminiapp.feature.cloud
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.example.geminiapp.R
 
 data class CloudAiUiState(
     val prompt: String,

@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.geminiapp.R
 import com.example.geminiapp.data.AiException
 import com.example.geminiapp.data.CloudAiRepository
 import com.example.geminiapp.ui.R as UiR

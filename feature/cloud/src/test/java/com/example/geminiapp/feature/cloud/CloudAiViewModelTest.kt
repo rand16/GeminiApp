@@ -1,7 +1,6 @@
 package com.example.geminiapp.feature.cloud
 
 import androidx.lifecycle.SavedStateHandle
-import com.example.geminiapp.R
 import com.example.geminiapp.data.AiException
 import com.example.geminiapp.data.CloudAiRepository
 import com.example.geminiapp.testing.MainDispatcherRule

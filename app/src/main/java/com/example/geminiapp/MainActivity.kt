@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                                 OnDeviceAiScreen(viewModel(factory = AppViewModelProvider.Factory))
                             }
                             entry<CloudAiRoute> {
-                                CloudAiScreen()
+                                CloudAiScreen(viewModel(factory = AppViewModelProvider.Factory))
                             }
                             entry<AppFunctionsRoute> {
                                 AppFunctionsScreen()
