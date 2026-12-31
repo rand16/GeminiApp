@@ -342,8 +342,8 @@ Repository と ViewModel は、Hilt や Koin を使わず、`AppContainer` と `
 ### タブを追加する手順
 
 1. `:feature:<名前>` を作り、`settings.gradle.kts` に追加する。`build.gradle.kts` には `geminiapp.android.feature` を適用する
-2. 画面を作る。状態を持つなら UiState と ViewModel も作る
-3. AI の SDK を使うなら、`:core:data` に Repository の interface と実装を作り、`AppContainer` に加える
+2. 画面を作る。状態を持つなら UiState と ViewModel も作り、機能側の `build.gradle.kts` に `implementation(libs.androidx.lifecycle.viewmodel.compose)` を加える
+3. AI の SDK を使うなら、`:core:data` に Repository の interface と実装を作り、`AppContainer` に加える。機能側の `build.gradle.kts` には `implementation(project(":core:data"))` を加える
 4. ViewModel を作ったら、`AppViewModelProvider` に生成方法を加える
 5. `:app` の `build.gradle.kts` に、新しいモジュールへの依存を加える
 6. `TopLevelRoute.kt` にルートを作り、`TOP_LEVEL_ROUTES` に加える
