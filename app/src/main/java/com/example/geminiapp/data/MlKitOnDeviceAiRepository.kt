@@ -41,5 +41,11 @@ private fun Exception.toAiException(): AiException =
         ErrorCode.PER_APP_BATTERY_USE_QUOTA_EXCEEDED ->
             AiException.RateLimited(displayMessage, this)
 
+        // いずれも、入力または応答がポリシーチェックを通らなかったことを示す
+        ErrorCode.REQUEST_PROCESSING_ERROR,
+        ErrorCode.RESPONSE_PROCESSING_ERROR,
+        ErrorCode.RESPONSE_GENERATION_ERROR ->
+            AiException.Blocked(displayMessage, this)
+
         else -> AiException.Unknown(displayMessage, this)
     }

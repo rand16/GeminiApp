@@ -8,11 +8,13 @@ import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.APINotConfiguredException
 import com.google.firebase.ai.type.ContentBlockedException
+import com.google.firebase.ai.type.FinishReason
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.InvalidAPIKeyException
 import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.ServiceDisabledException
 import com.google.firebase.ai.type.UnsupportedUserLocationException
 import com.google.firebase.ai.type.content
@@ -61,10 +63,23 @@ private fun createModel(): GenerativeModel =
         useLimitedUseAppCheckTokens = true,
     ).generativeModel(modelName = "gemini-flash-latest")
 
+private val BLOCKED_FINISH_REASONS = setOf(
+    FinishReason.SAFETY,
+    FinishReason.PROHIBITED_CONTENT,
+    FinishReason.BLOCKLIST,
+    FinishReason.SPII,
+)
+
+// ResponseStoppedException は文字数の上限などでも発生するため、停止理由で判定する
+private val ResponseStoppedException.isBlocked: Boolean
+    get() = response.candidates.any { it.finishReason in BLOCKED_FINISH_REASONS }
+
 private fun Exception.toAiException(): AiException = when {
     this is QuotaExceededException -> AiException.RateLimited(displayMessage, this)
 
-    this is PromptBlockedException || this is ContentBlockedException ->
+    this is PromptBlockedException ||
+        this is ContentBlockedException ||
+        (this is ResponseStoppedException && isBlocked) ->
         AiException.Blocked(displayMessage, this)
 
     this is APINotConfiguredException ||

@@ -54,6 +54,9 @@ class MlKitOnDeviceAiRepositoryTest {
             ErrorCode.AICORE_INCOMPATIBLE to AiException.Unavailable::class,
             ErrorCode.BUSY to AiException.RateLimited::class,
             ErrorCode.PER_APP_BATTERY_USE_QUOTA_EXCEEDED to AiException.RateLimited::class,
+            ErrorCode.REQUEST_PROCESSING_ERROR to AiException.Blocked::class,
+            ErrorCode.RESPONSE_PROCESSING_ERROR to AiException.Blocked::class,
+            ErrorCode.RESPONSE_GENERATION_ERROR to AiException.Blocked::class,
             ErrorCode.REQUEST_TOO_LARGE to AiException.Unknown::class,
         ).forEach { (code, expected) ->
             val sdkError = mockk<GenAiException>(relaxed = true) { every { errorCode } returns code }

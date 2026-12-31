@@ -9,12 +9,14 @@ import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.type.APINotConfiguredException
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.ContentBlockedException
+import com.google.firebase.ai.type.FinishReason
 import com.google.firebase.ai.type.GenerateContentResponse
 import com.google.firebase.ai.type.ImagePart
 import com.google.firebase.ai.type.InvalidAPIKeyException
 import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.ServiceDisabledException
 import com.google.firebase.ai.type.TextPart
 import com.google.firebase.ai.type.UnsupportedUserLocationException
@@ -33,6 +35,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -107,6 +110,34 @@ class FirebaseCloudAiRepositoryTest {
             }
 
             assertEquals("$sdkError", expected, error::class)
+        }
+    }
+
+    @Test
+    fun `treats a stopped response as blocked only for safety reasons`() = runTest {
+        mapOf(
+            FinishReason.SAFETY to AiException.Blocked::class,
+            FinishReason.PROHIBITED_CONTENT to AiException.Blocked::class,
+            FinishReason.BLOCKLIST to AiException.Blocked::class,
+            FinishReason.SPII to AiException.Blocked::class,
+            FinishReason.MAX_TOKENS to AiException.Unknown::class,
+            FinishReason.OTHER to AiException.Unknown::class,
+        ).forEach { (reason, expected) ->
+            val sdkError = mockk<ResponseStoppedException>(relaxed = true) {
+                every { cause } returns null
+                every { response.candidates } returns listOf(
+                    mockk { every { finishReason } returns reason }
+                )
+            }
+            coEvery { model.generateContent(any<Content>()) } throws sdkError
+
+            val error = assertThrowsSuspend<AiException> {
+                createRepository().generateText(IMAGE_RES, "prompt")
+            }
+
+            assertEquals(reason.name, expected, error::class)
+            // withContext をまたぐと例外がコピーされることがあるため、原因をたどって確認する
+            assertTrue(generateSequence<Throwable>(error) { it.cause }.any { it === sdkError })
         }
     }
 
