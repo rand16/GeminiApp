@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -24,3 +25,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "GeminiApp"
 include(":app")
+include(":core:data")
+include(":core:testing")
+include(":core:ui")
+include(":feature:appfunctions")
+include(":feature:cloud")
+include(":feature:ondevice")

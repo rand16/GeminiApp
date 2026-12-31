@@ -11,9 +11,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.example.geminiapp.di.AppViewModelProvider
 import com.example.geminiapp.feature.appfunctions.AppFunctionsScreen
 import com.example.geminiapp.feature.cloud.CloudAiScreen
 import com.example.geminiapp.feature.ondevice.OnDeviceAiScreen
@@ -55,10 +57,10 @@ class MainActivity : ComponentActivity() {
                     NavDisplay(
                         entries = navigationState.rememberEntries(entryProvider<NavKey> {
                             entry<OnDeviceAiRoute> {
-                                OnDeviceAiScreen()
+                                OnDeviceAiScreen(viewModel(factory = AppViewModelProvider.Factory))
                             }
                             entry<CloudAiRoute> {
-                                CloudAiScreen()
+                                CloudAiScreen(viewModel(factory = AppViewModelProvider.Factory))
                             }
                             entry<AppFunctionsRoute> {
                                 AppFunctionsScreen()
