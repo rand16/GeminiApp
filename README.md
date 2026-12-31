@@ -52,3 +52,26 @@ graph TD
 - AI の SDK は `:core:data` の中だけで呼び出します。
 
 モジュールや依存関係を変えたときは、上の図と表も更新してください。
+
+## AppFunctions の動作確認
+
+アプリは、名前を渡すとあいさつを返す `greet` を Android に公開しています。AppFunctions に対応した端末かエミュレーターにアプリをインストールし、パソコンから adb で実行できます。API 37 のエミュレーターで動作を確認しています。
+
+登録されている関数を表示する:
+
+```sh
+adb shell cmd app_function list-app-functions --package com.example.geminiapp
+```
+
+`greet` を実行する:
+
+```sh
+adb shell "cmd app_function execute-app-function \
+  --package com.example.geminiapp \
+  --function 'com.example.geminiapp.feature.appfunctions.MyAppFunctionService#greet' \
+  --parameters '{\"name\": \"Taro\"}'"
+```
+
+成功すると、`Hello, Taro! Executed via AppFunction Service.` を含む JSON が表示されます。
+
+AI エージェントから呼び出せるかどうかは、エージェントの対応状況と Android の許可によって変わります。

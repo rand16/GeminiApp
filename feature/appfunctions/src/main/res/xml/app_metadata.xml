@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI エージェントに、アプリ全体で何ができるかを伝える説明 -->
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="This app demonstrates AppFunctions: returning a greeting for a given name." />

@@ -26,7 +26,8 @@ fun AppFunctionsScreen() {
 
         Text(
             text = "This app exposes a 'greet' function to the Android system using AppFunctions.\n\n" +
-                    "AI Agents (like Gemini) can discover and execute this function to interact with the app in the background.",
+                    "Agents that Android allows to use AppFunctions can discover and execute it without opening the app.\n\n" +
+                    "To try it from a computer, run it with adb. See the README for the commands.",
             style = MaterialTheme.typography.bodyLarge
         )
 
